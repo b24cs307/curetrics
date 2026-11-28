@@ -1,6 +1,13 @@
 node_modules
 dist
 .env
+server/.env
 server/src/generated/prisma
 server/uploads/*
 !server/uploads/.gitkeep
+server/server/uploads/
+uploads/
+.pglite/
+server/.pglite/
+dev-preview*.log
+*.tsbuildinfo
