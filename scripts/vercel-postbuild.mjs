@@ -11,16 +11,23 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const prismaCli = resolve(root, 'node_modules', 'prisma', 'build', 'index.js');
 const serverDir = resolve(root, 'server');
 
-if (!process.env.DATABASE_URL) {
+const rawDbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const resolvedDbUrl = rawDbUrl.startsWith('prisma+')
+  ? process.env.DATABASE_URL_POOLED || process.env.POSTGRES_URL || rawDbUrl
+  : rawDbUrl;
+
+if (!resolvedDbUrl) {
   console.log('Skipping Vercel postbuild migration/seed: DATABASE_URL is not set.');
   process.exit(0);
 }
+
+const buildEnv = { ...process.env, DATABASE_URL: resolvedDbUrl };
 
 if (existsSync(prismaCli)) {
   console.log('Running Prisma migrations on Vercel...');
   const mig = spawnSync(process.execPath, [prismaCli, 'migrate', 'deploy'], {
     cwd: serverDir,
-    env: process.env,
+    env: buildEnv,
     stdio: 'inherit',
   });
   if (mig.status !== 0) {
@@ -33,7 +40,7 @@ if (existsSync(seedScript) && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSW
   console.log('Running idempotent database seed on Vercel...');
   const seed = spawnSync(process.execPath, [seedScript], {
     cwd: serverDir,
-    env: process.env,
+    env: buildEnv,
     stdio: 'inherit',
   });
   if (seed.status !== 0) {

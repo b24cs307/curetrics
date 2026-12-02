@@ -3,7 +3,10 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import bcrypt from 'bcryptjs';
 
-const databaseUrl = process.env.DATABASE_URL;
+const rawDbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const databaseUrl = rawDbUrl.startsWith('prisma+')
+  ? process.env.DATABASE_URL_POOLED || process.env.POSTGRES_URL || rawDbUrl
+  : rawDbUrl;
 if (!databaseUrl) throw new Error('DATABASE_URL is required before seeding.');
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
 
