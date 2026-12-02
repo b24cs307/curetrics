@@ -21,6 +21,9 @@ import { supportRouter } from './routes/support.js';
 
 export function createApp() {
   const app = express();
+  if (env.isVercel || env.isProd) {
+    app.set('trust proxy', 1);
+  }
 
   app.use(helmet.default());
   app.use(

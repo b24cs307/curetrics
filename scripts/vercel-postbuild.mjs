@@ -12,9 +12,10 @@ const prismaCli = resolve(root, 'node_modules', 'prisma', 'build', 'index.js');
 const serverDir = resolve(root, 'server');
 
 const rawDbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-const resolvedDbUrl = rawDbUrl.startsWith('prisma+')
+const pickedDbUrl = rawDbUrl.startsWith('prisma+')
   ? process.env.DATABASE_URL_POOLED || process.env.POSTGRES_URL || rawDbUrl
   : rawDbUrl;
+const resolvedDbUrl = pickedDbUrl.replace(/([?&])sslmode=require(?=&|$)/i, '$1sslmode=verify-full');
 
 if (!resolvedDbUrl) {
   console.log('Skipping Vercel postbuild migration/seed: DATABASE_URL is not set.');
