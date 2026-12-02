@@ -3,11 +3,15 @@
   "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
   "functions": {
-    "api/[...path].ts": {
+    "api/index.ts": {
       "includeFiles": "{server/dist/**,server/package.json,server/node_modules/**}"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api?__ct_path=$1"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
